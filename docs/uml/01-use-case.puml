@@ -1,0 +1,39 @@
+@startuml
+left to right direction
+actor "Visiteur" as V
+actor "Utilisateur\nauthentifié" as U
+actor "Propriétaire\ndu groupe" as O
+actor "Débiteur" as D
+actor "Créancier" as C
+actor "Frankfurter API" as F <<système externe>>
+O -up-|> U
+D -up-|> U
+C -up-|> U
+rectangle ColocDZ {
+  usecase "S'inscrire" as UC1
+  usecase "Se connecter" as UC2
+  usecase "Créer un groupe" as UC3
+  usecase "Ajouter un membre" as UC4
+  usecase "Ajouter une dépense" as UC5
+  usecase "Convertir en DZD" as UC6
+  usecase "Consulter les soldes" as UC7
+  usecase "Consulter le plan\nde remboursement" as UC8
+  usecase "Déclarer un règlement" as UC9
+  usecase "Annuler un règlement" as UC10
+  usecase "Confirmer un règlement" as UC11
+  usecase "Rejeter un règlement" as UC12
+}
+V --> UC1
+V --> UC2
+U --> UC3
+U --> UC5
+U --> UC7
+U --> UC8
+O --> UC4
+D --> UC9
+D --> UC10
+C --> UC11
+C --> UC12
+UC6 .> UC5 : <<extend>>\n[devise EUR ou USD]
+UC6 --> F
+@enduml
