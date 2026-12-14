@@ -1,0 +1,21 @@
+@startuml
+title Simplification des dettes
+start
+:Charger dépenses, parts et règlements CONFIRMED du groupe;
+:Solde = payé - parts dues + règlements envoyés - règlements reçus;
+if (Somme des soldes = 0 ?) then ([oui])
+  :Plan = liste vide;
+  while (Reste-t-il un solde non nul ?) is ([oui])
+    :Choisir le plus grand créancier c et le plus grand débiteur d
+    (égalité : plus petit identifiant);
+    :m = min(solde de c, dette de d);
+    :Ajouter au plan : d paie m à c;
+    :solde c = solde c - m
+    solde d = solde d + m;
+  endwhile ([non])
+  :Retourner le plan;
+else ([non])
+  :Signaler une incohérence;
+endif
+stop
+@enduml
