@@ -38,6 +38,19 @@ Les tests de base de données sont ignorés si `TEST_DATABASE_URL` est absent. L
 - Santé : http://localhost:8000/health
 - Documentation OpenAPI : http://localhost:8000/docs
 
+## Authentification (S1-4)
+
+| Route | Entrée | Succès | Erreurs |
+| --- | --- | --- | --- |
+| `POST /auth/register` | JSON `username`, `password` | 201 utilisateur (sans mot de passe) | 409 username pris, 422 format invalide |
+| `POST /auth/login` | formulaire `username`, `password` | 200 `access_token`, `token_type` | 401 |
+| `GET /auth/me` | `Authorization: Bearer <JWT>` | 200 utilisateur courant | 401 |
+
+- Mots de passe hachés avec Argon2 ; JWT HS256 valable 30 minutes, sans refresh token (ADR-003).
+- `JWT_SECRET` doit être défini en production (voir `.env.example`). Sans lui, une clé aléatoire est générée au démarrage et les tokens deviennent invalides à chaque redémarrage.
+- Pour protéger une nouvelle route : ajouter le paramètre `current_user: CurrentUser` (importé de `app.api.deps`). Il renvoie 401 si le token est absent, invalide ou expiré.
+- Dans `/docs`, le bouton « Authorize » permet de se connecter pour tester les routes protégées.
+
 ## Qualité
 
 ```bash
