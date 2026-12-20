@@ -51,6 +51,21 @@ Les tests de base de données sont ignorés si `TEST_DATABASE_URL` est absent. L
 - Pour protéger une nouvelle route : ajouter le paramètre `current_user: CurrentUser` (importé de `app.api.deps`). Il renvoie 401 si le token est absent, invalide ou expiré.
 - Dans `/docs`, le bouton « Authorize » permet de se connecter pour tester les routes protégées.
 
+## Groupes et membres (S1-5)
+
+Toutes ces routes exigent `Authorization: Bearer <JWT>` (401 sinon).
+
+| Route | Entrée | Succès | Erreurs |
+| --- | --- | --- | --- |
+| `POST /groups` | JSON `name` (1 à 100 caractères) | 201 groupe et membres | 422 |
+| `GET /groups` | | 200 groupes où l'utilisateur est membre actif | |
+| `GET /groups/{id}` | | 200 groupe et membres actifs | 403 non-membre, 404 |
+| `POST /groups/{id}/members` | JSON `username` exact | 201 membre ajouté | 403 non-membre ou non-administrateur, 404 groupe ou utilisateur, 409 déjà membre, 422 |
+
+- Le créateur devient administrateur et premier membre (§7). Seul l'administrateur ajoute un membre.
+- Un ancien membre rajouté voit son `left_at` remis à vide (P-08). L'ajout verrouille la ligne du groupe (P-10).
+- Pour contrôler l'accès à une ressource d'un groupe (dépenses, soldes, règlements) : `group_service.get_group_for_member(db, group_id, user)` lève `GroupNotFound` (404) ou `NotGroupMember` (403).
+
 ## Qualité
 
 ```bash
