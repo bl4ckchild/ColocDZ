@@ -1,4 +1,6 @@
 # ColocDZ
+
+[![CI](https://github.com/bl4ckchild/ColocDZ/actions/workflows/ci.yml/badge.svg)](https://github.com/bl4ckchild/ColocDZ/actions/workflows/ci.yml)
 Software Engineering project  on a collaborative platform for shared housing management
 
 ## Équipe

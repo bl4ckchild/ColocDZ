@@ -56,3 +56,12 @@ def client(db):
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def auth_headers(client):
+    """En-tête `Authorization` d'un utilisateur inscrit et connecté."""
+    user = {"username": "rate_user", "password": "motdepasse123"}
+    client.post("/auth/register", json=user)
+    token = client.post("/auth/login", data=user).json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
