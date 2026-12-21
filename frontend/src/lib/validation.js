@@ -20,3 +20,15 @@ export function validatePassword(password) {
   }
   return null
 }
+
+// Nom de groupe : 1 à 100 caractères, espaces de bord ignorés (comme le backend).
+export const GROUP_NAME_MAX_LENGTH = 100
+
+export function validateGroupName(name) {
+  const trimmed = name.trim()
+  if (!trimmed) return 'Le nom du groupe est obligatoire.'
+  if (trimmed.length > GROUP_NAME_MAX_LENGTH) {
+    return `Au plus ${GROUP_NAME_MAX_LENGTH} caractères.`
+  }
+  return null
+}

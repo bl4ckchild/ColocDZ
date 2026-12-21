@@ -118,3 +118,21 @@ export function loginUser(username, password) {
 export function getMe(signal) {
   return apiFetch('/auth/me', { signal })
 }
+
+// --- Groupes (S1-5) ------------------------------------------------------------------
+
+export function getGroups(signal) {
+  return apiFetch('/groups', { signal })
+}
+
+export function getGroup(groupId, signal) {
+  return apiFetch(`/groups/${groupId}`, { signal })
+}
+
+export function createGroup(name) {
+  return apiFetch('/groups', { body: { name } })
+}
+
+export function addMember(groupId, username) {
+  return apiFetch(`/groups/${groupId}/members`, { body: { username } })
+}
