@@ -10,9 +10,9 @@ from decimal import Decimal
 
 import pytest
 
+from app.api.routes.exchange_rates import get_frankfurter_client
 from app.clients.frankfurter import FetchedRate, FrankfurterError
 from app.main import app
-from app.api.routes.exchange_rates import get_frankfurter_client
 
 REQUESTED = "2026-12-01"
 
