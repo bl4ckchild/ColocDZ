@@ -25,6 +25,10 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
 
+    # Frankfurter (RM-03, ADR-002) : délai maximal de 10 secondes.
+    frankfurter_api_url: str = "https://api.frankfurter.dev/v2"
+    frankfurter_timeout_seconds: float = 10.0
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
