@@ -89,3 +89,73 @@ Toutes les routes sauf `/health`, inscription et connexion exigent `Authorizatio
 | `GET /groups/{id}/settlements` | | 200 | 403 | Majide |
 | `POST /groups/{id}/settlements` | creditor_id, amount | 201 | 403, 409, 422 | Majide |
 | `POST /settlements/{sid}/confirm`, `reject`, `cancel` | | 200 | 403, 404, 409 | Majide |
+
+### 6.1 Format JSON des dépenses
+
+Conventions : montants et taux en chaînes (un nombre JSON est refusé en 422) ; clés en anglais ; erreurs sous la forme `{"detail": "message"}` pour toutes les routes (le frontend lit `detail` comme texte).
+
+**Entrée : `POST /groups/{id}/expenses`.** Le champ `amount` est exprimé dans `currency`. Les parts personnalisées sont saisies en DZD (P-04). `participants` n'est accepté qu'avec `equal`, `shares` qu'avec `custom`, et un membre ne peut apparaître qu'une fois.
+
+```json
+{
+  "description": "Courses",
+  "amount": "100.00",
+  "currency": "DZD",
+  "expense_date": "2026-12-20",
+  "payer_id": 1,
+  "split_type": "equal",
+  "participants": [1, 2, 3]
+}
+```
+
+```json
+{
+  "description": "Restaurant",
+  "amount": "100.00",
+  "currency": "DZD",
+  "expense_date": "2026-12-20",
+  "payer_id": 2,
+  "split_type": "custom",
+  "shares": [
+    {"user_id": 1, "amount_dzd": "40.00"},
+    {"user_id": 2, "amount_dzd": "60.00"}
+  ]
+}
+```
+
+**Sortie : 201 de la création et éléments de `GET /groups/{id}/expenses`** (triés par `expense_date` décroissante puis `id` décroissant, sans pagination). `shares` est trié par `user_id` et sa somme vaut `amount_dzd`.
+
+```json
+{
+  "id": 12,
+  "group_id": 3,
+  "description": "Courses",
+  "amount_original": "100.00",
+  "currency": "DZD",
+  "exchange_rate": null,
+  "rate_date": null,
+  "amount_dzd": "100.00",
+  "expense_date": "2026-12-20",
+  "payer_id": 1,
+  "payer_username": "ali_23",
+  "created_by_id": 1,
+  "created_at": "2026-12-20T21:14:05.123456Z",
+  "shares": [
+    {"user_id": 1, "username": "ali_23", "amount_dzd": "33.34"},
+    {"user_id": 2, "username": "sara_dz", "amount_dzd": "33.33"},
+    {"user_id": 3, "username": "karim", "amount_dzd": "33.33"}
+  ]
+}
+```
+
+Pour une dépense en devise, seuls ces champs changent. `rate_date` est la date du taux réellement utilisé : elle peut précéder `expense_date` (week-end).
+
+```json
+"amount_original": "10.00",
+"currency": "EUR",
+"exchange_rate": "150.12340000",
+"rate_date": "2026-12-19",
+"amount_dzd": "1501.23"
+```
+
+**Erreurs de `POST`.** 403 non-membre ; 404 groupe inconnu ; 409 règlement `PENDING` en cours, ou membre parti pendant la saisie ; 422 données invalides (date future, parts, membre jamais présent dans le groupe, montant converti trop grand) ; 503 aucun taux disponible. La date et les parts sont validées avant la réservation du groupe, l'appel à Frankfurter avant le verrou, et l'appartenance des membres sous le verrou.
