@@ -168,7 +168,9 @@ function ExpenseForm({ groupId, members, onCreated }) {
           onChange={(e) => setPayerId(Number(e.target.value))}
         >
           {members.map((m) => (
-            <option key={m.user_id} value={m.user_id}>{m.username}</option>
+            <option key={m.user_id} value={m.user_id}>
+              {m.username}
+            </option>
           ))}
         </select>
       </label>
@@ -238,7 +240,9 @@ export default function ExpensesSection({ groupId, members }) {
         {error && (
           <div className="mt-3 flex flex-col items-start gap-2">
             <Alert>{error.message}</Alert>
-            <button type="button" onClick={reload} className={INPUT}>Réessayer</button>
+            <button type="button" onClick={reload} className={INPUT}>
+              Réessayer
+            </button>
           </div>
         )}
         {expenses?.length === 0 && (
