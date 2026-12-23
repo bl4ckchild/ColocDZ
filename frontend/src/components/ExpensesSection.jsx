@@ -168,9 +168,7 @@ function ExpenseForm({ groupId, members, onCreated }) {
           onChange={(e) => setPayerId(Number(e.target.value))}
         >
           {members.map((m) => (
-            <option key={m.user_id} value={m.user_id}>{m.username}</option>
-          ))}
-        </select>
+                       <option key={m.user_id} value={m.user_id}>{m.username}</option>
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium">
         Répartition
@@ -205,9 +203,7 @@ function ExpenseForm({ groupId, members, onCreated }) {
                   value={shares[m.user_id] ?? ''}
                   onChange={(e) => setShares({ ...shares, [m.user_id]: e.target.value })}
                 />
-              )}
-            </div>
-          )
+                                onChange={(e) => setShares({ ...shares, [m.user_id]: e.target.value })}
         })}
       </fieldset>
       {splitType === 'custom' && totalDzd !== null && (
@@ -242,9 +238,7 @@ export default function ExpensesSection({ groupId, members }) {
           </div>
         )}
         {expenses?.length === 0 && (
-          <p className="mt-3 text-sm text-slate-500">Aucune dépense pour le moment.</p>
-        )}
-        <ul className="mt-3 divide-y divide-slate-100">
+                    <button type="button" onClick={reload} className={INPUT}>Réessayer</button>
           {expenses?.map((expense) => (
             <li key={expense.id} className="flex justify-between gap-3 py-2">
               <div className="min-w-0">
