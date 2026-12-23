@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import ExpensesSection from '../components/ExpensesSection.jsx'
 import { Alert, Spinner, SubmitButton, TextField } from '../components/ui.jsx'
 import { addMember, getGroup } from '../lib/api.js'
 import { useApi } from '../lib/useApi.js'
@@ -157,6 +158,7 @@ export default function GroupDetailPage({ groupId }) {
         </p>
       </div>
       <MemberList members={group.members} />
+      <ExpensesSection groupId={group.id} members={group.members} />
       {group.is_admin && <AddMemberForm groupId={group.id} onAdded={handleAdded} />}
     </div>
   )
