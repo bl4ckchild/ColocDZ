@@ -66,6 +66,18 @@ Toutes ces routes exigent `Authorization: Bearer <JWT>` (401 sinon).
 - Un ancien membre rajouté voit son `left_at` remis à vide (P-08). L'ajout verrouille la ligne du groupe (P-10).
 - Pour contrôler l'accès à une ressource d'un groupe (dépenses, soldes, règlements) : `group_service.get_group_for_member(db, group_id, user)` lève `GroupNotFound` (404) ou `NotGroupMember` (403).
 
+## Soldes et plan de remboursement (S2-1)
+
+Ces routes exigent `Authorization: Bearer <JWT>` (401 sinon).
+
+| Route | Succès | Erreurs |
+| --- | --- | --- |
+| `GET /groups/{id}/balances` | 200 solde de chaque membre actif, somme nulle | 403 non-membre, 404 |
+| `GET /groups/{id}/settlement-plan` | 200 virements proposés, liste vide si tout est réglé | 403 non-membre, 404 |
+
+- Calcul à la demande, rien n'est stocké. Seuls les règlements `CONFIRMED` comptent (RM-04).
+- Pour vérifier un solde avant une écriture (règlement, départ, suppression du groupe) : verrouiller le groupe (P-10), puis appeler `balance_service.compute_group_balances(db, group_id)`.
+
 ## Qualité
 
 ```bash

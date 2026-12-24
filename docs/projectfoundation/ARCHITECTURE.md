@@ -159,3 +159,31 @@ Pour une dépense en devise, seuls ces champs changent. `rate_date` est la date 
 ```
 
 **Erreurs de `POST`.** 403 non-membre ; 404 groupe inconnu ; 409 règlement `PENDING` en cours, ou membre parti pendant la saisie ; 422 données invalides (date future, parts, membre jamais présent dans le groupe, montant converti trop grand) ; 503 aucun taux disponible. La date et les parts sont validées avant la réservation du groupe, l'appel à Frankfurter avant le verrou, et l'appartenance des membres sous le verrou.
+
+### 6.2 Format JSON des soldes et du plan
+
+**`GET /groups/{id}/balances`** : un élément par membre actif, trié par `user_id`. Positif : doit recevoir ; négatif : doit payer (RM-04). La somme vaut toujours `0.00`.
+
+```json
+[
+  {"user_id": 1, "username": "ali_23", "balance_dzd": "66.66"},
+  {"user_id": 2, "username": "sara_dz", "balance_dzd": "-33.33"},
+  {"user_id": 3, "username": "karim", "balance_dzd": "-33.33"}
+]
+```
+
+**`GET /groups/{id}/settlement-plan`** : virements proposés, dans l'ordre de l'algorithme glouton (RM-01). Liste vide si tout est réglé.
+
+```json
+[
+  {
+    "debtor_id": 2,
+    "debtor_username": "sara_dz",
+    "creditor_id": 1,
+    "creditor_username": "ali_23",
+    "amount_dzd": "33.33"
+  }
+]
+```
+
+**Erreurs.** 403 non-membre ; 404 groupe inconnu.

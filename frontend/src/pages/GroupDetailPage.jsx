@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import BalancesSection from '../components/BalancesSection.jsx'
 import ExpensesSection from '../components/ExpensesSection.jsx'
 import { Alert, Spinner, SubmitButton, TextField } from '../components/ui.jsx'
 import { addMember, getGroup } from '../lib/api.js'
@@ -107,15 +108,20 @@ function MemberList({ members }) {
 export default function GroupDetailPage({ groupId }) {
   const fetchGroup = useCallback((signal) => getGroup(groupId, signal), [groupId])
   const { data: group, error, loading, reload, setData } = useApi(fetchGroup)
+  // Changer cette clé recharge les soldes (nouvelle dépense, nouveau membre).
+  const [balancesKey, setBalancesKey] = useState(0)
+  const refreshBalances = useCallback(() => setBalancesKey((n) => n + 1), [])
 
   const handleAdded = useCallback(
-    (member) =>
+    (member) => {
       setData((current) => ({
         ...current,
         members: [...current.members, member],
         member_count: current.member_count + 1,
-      })),
-    [setData],
+      }))
+      refreshBalances()
+    },
+    [setData, refreshBalances],
   )
 
   if (loading) {
@@ -158,7 +164,12 @@ export default function GroupDetailPage({ groupId }) {
         </p>
       </div>
       <MemberList members={group.members} />
-      <ExpensesSection groupId={group.id} members={group.members} />
+      <BalancesSection key={balancesKey} groupId={group.id} />
+      <ExpensesSection
+        groupId={group.id}
+        members={group.members}
+        onChanged={refreshBalances}
+      />
       {group.is_admin && <AddMemberForm groupId={group.id} onAdded={handleAdded} />}
     </div>
   )
