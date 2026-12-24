@@ -6,13 +6,13 @@ import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 
-// Le plan gratuit de Render met le serveur en veille : le réveil peut prendre ~30 s.
+// Le plan gratuit de Render met le serveur en veille : le réveil prend environ 1 min.
 const WAKING_DELAY_MS = 3000
-const GIVE_UP_DELAY_MS = 60000
+const GIVE_UP_DELAY_MS = 90000
 
 const SERVER_MESSAGES = {
   loading: 'Connexion au serveur…',
-  waking: 'Le serveur se réveille, cela peut prendre jusqu’à 30 secondes…',
+  waking: 'Le serveur se réveille, cela peut prendre jusqu’à une minute…',
   error: 'Le serveur est injoignable. Réessayez dans un instant.',
 }
 
