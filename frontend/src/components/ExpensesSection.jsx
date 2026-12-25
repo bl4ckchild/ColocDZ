@@ -224,9 +224,15 @@ function ExpenseForm({ groupId, members, onCreated }) {
   )
 }
 
-export default function ExpensesSection({ groupId, members }) {
+// `onChanged` prévient la page qu'une dépense a changé (les soldes en dépendent).
+export default function ExpensesSection({ groupId, members, onChanged }) {
   const fetchExpenses = useCallback((signal) => getExpenses(groupId, signal), [groupId])
   const { data: expenses, error, loading, reload } = useApi(fetchExpenses)
+
+  function handleCreated() {
+    reload()
+    onChanged?.()
+  }
 
   return (
     <>
@@ -269,7 +275,7 @@ export default function ExpensesSection({ groupId, members }) {
           ))}
         </ul>
       </section>
-      <ExpenseForm groupId={groupId} members={members} onCreated={reload} />
+      <ExpenseForm groupId={groupId} members={members} onCreated={handleCreated} />
     </>
   )
 }
