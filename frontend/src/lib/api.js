@@ -136,3 +136,13 @@ export function createGroup(name) {
 export function addMember(groupId, username) {
   return apiFetch(`/groups/${groupId}/members`, { body: { username } })
 }
+
+// --- Quitter et supprimer un groupe (S2-2) ---------------------------------------------
+
+export function leaveGroup(groupId) {
+  return apiFetch(`/groups/${groupId}/members/me`, { method: 'DELETE' })
+}
+
+export function deleteGroup(groupId) {
+  return apiFetch(`/groups/${groupId}`, { method: 'DELETE' })
+}

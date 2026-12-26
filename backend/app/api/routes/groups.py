@@ -1,9 +1,10 @@
-"""Routes des groupes et des membres (S1-5) : création, consultation, ajout."""
+"""Routes des groupes et des membres (S1-5, S2-2)."""
 
 from fastapi import APIRouter, HTTPException, status
 
 from app.api.deps import CurrentUser, DbSession
 from app.schemas.group import GroupCreate, GroupDetail, GroupRead, MemberAdd, MemberRead
+from app.services import group_exit_service as ges
 from app.services import group_service as gs
 
 router = APIRouter(prefix="/groups", tags=["groupes"])
@@ -24,7 +25,7 @@ _ERRORS: dict[type[Exception], tuple[int, str]] = {
     ),
     gs.NotGroupAdmin: (
         status.HTTP_403_FORBIDDEN,
-        "Seul l'administrateur du groupe peut ajouter un membre",
+        "Action réservée à l'administrateur du groupe",
     ),
     gs.UserNotFound: (
         status.HTTP_404_NOT_FOUND,
@@ -33,6 +34,22 @@ _ERRORS: dict[type[Exception], tuple[int, str]] = {
     gs.AlreadyMember: (
         status.HTTP_409_CONFLICT,
         "Cet utilisateur est déjà membre du groupe",
+    ),
+    ges.AdminCannotLeave: (
+        status.HTTP_403_FORBIDDEN,
+        "L'administrateur ne peut pas quitter son groupe",
+    ),
+    ges.PendingSettlement: (
+        status.HTTP_409_CONFLICT,
+        "Un règlement est en attente : il doit d'abord être confirmé, refusé ou annulé",
+    ),
+    ges.MemberNotSettled: (
+        status.HTTP_409_CONFLICT,
+        "Votre solde doit être nul pour quitter le groupe",
+    ),
+    ges.GroupNotSettled: (
+        status.HTTP_409_CONFLICT,
+        "Tous les soldes doivent être nuls pour supprimer le groupe",
     ),
 }
 
@@ -94,3 +111,47 @@ def add_member(
     ) as exc:
         raise _http_error(exc) from None
     return MemberRead.model_validate(view)
+
+
+@router.delete(
+    "/{group_id}/members/me",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        **_RESPONSES_GROUP,
+        403: {"description": "Non-membre, ou administrateur du groupe"},
+        409: {"description": "Solde non nul ou règlement en attente"},
+    },
+)
+def leave_group(group_id: int, db: DbSession, current_user: CurrentUser) -> None:
+    try:
+        ges.leave_group(db, group_id, current_user)
+    except (
+        ges.GroupNotFound,
+        ges.NotGroupMember,
+        ges.AdminCannotLeave,
+        ges.PendingSettlement,
+        ges.MemberNotSettled,
+    ) as exc:
+        raise _http_error(exc) from None
+
+
+@router.delete(
+    "/{group_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        **_RESPONSES_GROUP,
+        403: {"description": "Non-membre, ou membre qui n'est pas administrateur"},
+        409: {"description": "Solde non nul ou règlement en attente"},
+    },
+)
+def delete_group(group_id: int, db: DbSession, current_user: CurrentUser) -> None:
+    try:
+        ges.delete_group(db, group_id, current_user)
+    except (
+        ges.GroupNotFound,
+        ges.NotGroupMember,
+        ges.NotGroupAdmin,
+        ges.PendingSettlement,
+        ges.GroupNotSettled,
+    ) as exc:
+        raise _http_error(exc) from None
