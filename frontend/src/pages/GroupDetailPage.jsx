@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import BalancesSection from '../components/BalancesSection.jsx'
 import ExpensesSection from '../components/ExpensesSection.jsx'
+import GroupExitSection from '../components/GroupExitSection.jsx'
 import { Alert, Spinner, SubmitButton, TextField } from '../components/ui.jsx'
 import { addMember, getGroup } from '../lib/api.js'
 import { useApi } from '../lib/useApi.js'
@@ -171,6 +172,7 @@ export default function GroupDetailPage({ groupId }) {
         onChanged={refreshBalances}
       />
       {group.is_admin && <AddMemberForm groupId={group.id} onAdded={handleAdded} />}
+      <GroupExitSection groupId={group.id} isAdmin={group.is_admin} />
     </div>
   )
 }

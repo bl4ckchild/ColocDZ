@@ -78,6 +78,19 @@ Ces routes exigent `Authorization: Bearer <JWT>` (401 sinon).
 - Calcul à la demande, rien n'est stocké. Seuls les règlements `CONFIRMED` comptent (RM-04).
 - Pour vérifier un solde avant une écriture (règlement, départ, suppression du groupe) : verrouiller le groupe (P-10), puis appeler `balance_service.compute_group_balances(db, group_id)`.
 
+## Quitter et supprimer un groupe (S2-2)
+
+Ces routes exigent `Authorization: Bearer <JWT>` (401 sinon).
+
+| Route | Succès | Erreurs |
+| --- | --- | --- |
+| `DELETE /groups/{id}/members/me` | 204 | 403 non-membre ou administrateur, 404, 409 solde non nul ou règlement `PENDING` du membre |
+| `DELETE /groups/{id}` | 204 | 403 non-membre ou non-administrateur, 404, 409 un solde non nul ou un règlement `PENDING` dans le groupe |
+
+- Un départ renseigne `left_at` : les dépenses et l'historique du membre sont conservés (P-08).
+- La suppression est définitive et efface toutes les données du groupe (`ON DELETE CASCADE`).
+- Les deux opérations verrouillent la ligne du groupe avant leurs vérifications (P-10).
+
 ## Qualité
 
 ```bash
