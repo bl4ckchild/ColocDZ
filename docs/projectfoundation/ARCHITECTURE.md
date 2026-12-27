@@ -187,3 +187,42 @@ Pour une dépense en devise, seuls ces champs changent. `rate_date` est la date 
 ```
 
 **Erreurs.** 403 non-membre ; 404 groupe inconnu.
+
+### 6.3 Format JSON des règlements
+
+Un règlement suit le cycle `PENDING` → `CONFIRMED`, `REJECTED` ou `CANCELLED` (BUSINESS_RULES §6). Les statuts finaux ne changent plus. Seul `CONFIRMED` modifie les soldes.
+
+**`POST /groups/{id}/settlements`** : le **débiteur** déclare un règlement. `amount` est une chaîne et doit égaler **exactement** le virement correspondant de `GET /groups/{id}/settlement-plan` (aucun règlement partiel). Le débiteur est toujours l'utilisateur connecté.
+
+```json
+{"creditor_id": 1, "amount": "33.33"}
+```
+
+**Sortie : 201 de la déclaration, 200 des trois transitions, éléments de `GET /groups/{id}/settlements`** (tous statuts, du plus récent au plus ancien, `id` décroissant).
+
+```json
+{
+  "id": 7,
+  "group_id": 3,
+  "debtor_id": 2,
+  "debtor_username": "sara_dz",
+  "creditor_id": 1,
+  "creditor_username": "ali_23",
+  "amount_dzd": "33.33",
+  "status": "PENDING",
+  "created_at": "2026-12-27T10:15:00.123456Z",
+  "resolved_at": null
+}
+```
+
+`resolved_at` reste `null` tant que le règlement est `PENDING`, puis vaut la date de la transition.
+
+**Transitions** (corps vide) :
+
+| Route | Qui | Résultat |
+| --- | --- | --- |
+| `POST /settlements/{sid}/confirm` | le créancier | `CONFIRMED` : les soldes sont mis à jour et les dépenses du groupe ne sont plus modifiables ni supprimables |
+| `POST /settlements/{sid}/reject` | le créancier | `REJECTED` : soldes inchangés |
+| `POST /settlements/{sid}/cancel` | le débiteur | `CANCELLED` : soldes inchangés |
+
+**Erreurs.** Déclaration : 403 non-membre ; 404 groupe inconnu ; 409 un règlement est déjà `PENDING` ; 422 le créancier ou le montant ne correspond à aucun virement du plan (le message indique le montant attendu). Transitions : 403 mauvais acteur ou membre parti ; 404 règlement inconnu ; 409 règlement déjà résolu. Tant qu'un règlement est `PENDING`, `POST /groups/{id}/expenses` répond 409 ; il redevient possible dès la résolution. Le groupe est verrouillé (`SELECT ... FOR UPDATE`, P-10) avant chaque déclaration et chaque transition : deux résolutions simultanées ne peuvent pas réussir toutes les deux.
