@@ -376,3 +376,46 @@ def test_expense_and_shares_are_saved_together(client, team, db):
     post(client, team)
     assert count_expenses(db) == 1
     assert db.scalar(select(func.count()).select_from(ExpenseShare)) == 3
+
+
+# --- Modification, suppression et gel (S2-3) ---------------------------------------
+
+
+def test_update_and_delete(client, team, db):
+    expense_id = post(client, team).json()["id"]
+    url = f"/groups/{team['group']}/expenses/{expense_id}"
+    body = payload(team, amount="90.00")
+    assert client.put(url, json=body, headers=team["bob"]).status_code == 403
+    response = client.put(url, json=body, headers=team["admin"])
+    assert response.status_code == 200
+    assert [s["amount_dzd"] for s in response.json()["shares"]] == ["30.00"] * 3
+    assert client.delete(url, headers=team["admin"]).status_code == 204
+    assert count_expenses(db) == 0
+
+
+def test_member_who_left_freezes_expense(client, team, db):
+    expense_id = post(client, team).json()["id"]
+    url = f"/groups/{team['group']}/expenses/{expense_id}"
+    membership = db.get(Membership, (team["group"], team["ids"]["carla"]))
+    membership.left_at = datetime.now(UTC)
+    db.commit()
+    assert client.delete(url, headers=team["admin"]).status_code == 409
+
+
+@pytest.mark.parametrize("state", ["PENDING", "CONFIRMED"])
+def test_settlement_blocks_changes(client, team, db, state):
+    expense_id = post(client, team).json()["id"]
+    url = f"/groups/{team['group']}/expenses/{expense_id}"
+    db.add(
+        Settlement(
+            group_id=team["group"],
+            debtor_id=team["ids"]["bob"],
+            creditor_id=team["ids"]["admin"],
+            amount_dzd=Decimal("33.33"),
+            status=state,
+        ),
+    )
+    db.commit()
+    body = payload(team)
+    assert client.put(url, json=body, headers=team["admin"]).status_code == 409
+    assert client.delete(url, headers=team["admin"]).status_code == 409
