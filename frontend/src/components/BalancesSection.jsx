@@ -1,7 +1,9 @@
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { getBalances, getSettlementPlan } from '../lib/balancesApi.js'
+import { declareSettlement, getSettlements } from '../lib/settlementsApi.js'
 import { useApi } from '../lib/useApi.js'
+import SettlementsSection from './SettlementsSection.jsx'
 import { Alert, Spinner } from './ui.jsx'
 
 const CARD = 'rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200'
@@ -42,7 +44,9 @@ function BalanceList({ balances, currentUserId }) {
   )
 }
 
-function SettlementPlan({ plan }) {
+// UC-08 : le débiteur déclare un virement du plan, à son montant exact. Un seul
+// règlement peut être en attente par groupe : le bouton disparaît pendant ce temps.
+function SettlementPlan({ plan, currentUserId, hasPending, busy, onDeclare }) {
   if (plan.length === 0) {
     return (
       <p className="mt-3 text-sm text-slate-500">
@@ -61,22 +65,63 @@ function SettlementPlan({ plan }) {
             <strong className="font-medium">{transfer.debtor_username}</strong> paie{' '}
             <strong className="font-medium">{transfer.creditor_username}</strong>
           </span>
-          <span className="text-right font-semibold">{transfer.amount_dzd} DZD</span>
+          <div className="flex shrink-0 flex-col items-end gap-1">
+            <span className="font-semibold">{transfer.amount_dzd} DZD</span>
+            {transfer.debtor_id === currentUserId && !hasPending && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => onDeclare(transfer)}
+                className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                J’ai payé
+              </button>
+            )}
+          </div>
         </li>
       ))}
     </ul>
   )
 }
 
-// UC-07 : tableau des soldes et plan de remboursement simplifié.
+// UC-07 à UC-09 : soldes, plan de remboursement simplifié et règlements. Les trois
+// sont chargés ensemble : confirmer un règlement change les soldes et le plan.
 export default function BalancesSection({ groupId }) {
   const { user } = useAuth()
   const fetchAll = useCallback(
     (signal) =>
-      Promise.all([getBalances(groupId, signal), getSettlementPlan(groupId, signal)]),
+      Promise.all([
+        getBalances(groupId, signal),
+        getSettlementPlan(groupId, signal),
+        getSettlements(groupId, signal),
+      ]),
     [groupId],
   )
   const { data, error, loading, reload } = useApi(fetchAll)
+  const [busy, setBusy] = useState(false)
+  const [feedback, setFeedback] = useState(null)
+
+  // Après un refus aussi, on recharge : un autre membre a pu agir entre-temps (409, 422).
+  async function runAction(action, success) {
+    setBusy(true)
+    setFeedback(null)
+    try {
+      await action()
+      setFeedback({ success })
+    } catch (err) {
+      setFeedback({ error: err.message })
+    } finally {
+      setBusy(false)
+      reload()
+    }
+  }
+
+  function handleDeclare(transfer) {
+    runAction(
+      () => declareSettlement(groupId, transfer.creditor_id, transfer.amount_dzd),
+      `Règlement déclaré : ${transfer.creditor_username} doit maintenant le confirmer.`,
+    )
+  }
 
   if (loading || error) {
     return (
@@ -102,7 +147,7 @@ export default function BalancesSection({ groupId }) {
     )
   }
 
-  const [balances, plan] = data
+  const [balances, plan, settlements] = data
   return (
     <>
       <section className={CARD}>
@@ -111,8 +156,21 @@ export default function BalancesSection({ groupId }) {
       </section>
       <section className={CARD}>
         <h2 className="text-lg font-semibold">Plan de remboursement</h2>
-        <SettlementPlan plan={plan} />
+        <SettlementPlan
+          plan={plan}
+          currentUserId={user.id}
+          hasPending={settlements.some((s) => s.status === 'PENDING')}
+          busy={busy}
+          onDeclare={handleDeclare}
+        />
       </section>
+      <SettlementsSection
+        settlements={settlements}
+        currentUserId={user.id}
+        busy={busy}
+        feedback={feedback}
+        onAction={runAction}
+      />
     </>
   )
 }
