@@ -3,7 +3,7 @@
 ## 1. Paramètres
 
 - **Durée** : 4 semaines à temps partiel, 2 sprints de 2 semaines.
-- **Dates proposées, à confirmer** : Sprint 1 du 14 au 27 décembre 2026, Sprint 2 du 28 décembre 2026 au 10 janvier 2027.
+- **Durées réelles** : le Sprint 1 a eu lieu du 14 au 24 décembre 2026 (10 jours) et le Sprint 2 du 26 au 28 décembre 2026, au lieu de 2 semaines chacun, à cause de la charge scolaire et d'un retard d'environ 2 semaines dû aux examens. Détails dans les rapports de sprint.
 - **Jalon obligatoire de fin de semaine 1** : dépôt GitHub initialisé, premier jet des diagrammes UML commité, tableau Kanban public structuré.
 
 ## 2. Équipe
@@ -16,7 +16,7 @@
 
 ## 3. Git et GitHub
 
-- **Dépôt** : `git@github.com:bl4ckchild/Colocdz.git` (à rendre public pour l'évaluation).
+- **Dépôt** : `git@github.com:bl4ckchild/Colocdz.git` (public pour l'évaluation).
 - **Kanban public** : [GitHub Projects](https://github.com/users/bl4ckchild/projects/1). Statuts : `À faire`, `En cours`, `En revue`, `Terminé`, `Annulé`.
 - **Branches** : `feat/<nom>`, `fix/<nom>`, `docs/<nom>`.
 - **Pull Requests** vers `main`, CI verte et relecture obligatoires : Asaël relit Majide, Rayan relit Asaël, Majide relit Rayan.
@@ -34,7 +34,7 @@
 | S1-7 Client Frankfurter et cache | Rayan | 2 | S1-2 | EUR, USD, week-end et panne testés |
 | S1-8 Dépenses : API et transaction | Majide | 3 | S1-5, S1-6, S1-7 | Test d'intégration vert |
 | S1-9 Dépenses : écrans | Rayan | 2 | S1-8 | Saisie possible de bout en bout |
-| S1-10 Premier déploiement | Rayan | 3 | S1-4 | `/health` répond en ligne |
+| S1-10 Premier déploiement (repris par Majide, Rayan étant bloqué) | Majide | 3 | S1-4 | `/health` répond en ligne |
 
 ## 5. Sprint 2
 

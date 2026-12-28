@@ -2,7 +2,7 @@
 
 Ce dossier regroupe l'ensemble de la documentation d'ingénierie, de conception et de gestion de projet du projet **ColocDZ** (Projet 3 — *Projets GL 2026 V2*).
 
-> **Note de statut** : L'ensemble des documents présents dans ce dossier sont **en cours de rédaction**. La présence d'un fichier dans `docs/` ne signifie pas que son contenu est définitif ni validé.
+> **Note de statut** : projet clos à la fin du Sprint 2. Les documents décrivent le MVP déployé. Les marqueurs ci-dessous proviennent de la phase de conception et ne sont plus à jour dans les premiers documents ; en cas d'écart, le code et `BUSINESS_RULES.md` font foi.
 
 ## Conventions de rédaction
 
@@ -21,7 +21,7 @@ Pour garantir la traçabilité des choix tout au long du projet, les documents u
 - [USE_CASES.md](./USE_CASES.md) — Cas d'utilisation et acteurs du système.
 
 ### Modélisation & Architecture
-- [uml/README.md](./uml/README.md) — Index des 6 diagrammes UML attendus (à construire et valider séparément).
+- [uml/README.md](./uml/README.md) — Index des 6 diagrammes UML.
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — Architecture logicielle, intégration externe, sécurité et performance.
 - [ADR.md](./ADR.md) — Journal des décisions d'architecture (*Architecture Decision Records*).
 - [DATABASE_DESIGN.md](./DATABASE_DESIGN.md) — Conception de la base de données PostgreSQL, types financiers, indexation et stratégie de seeding.
@@ -31,5 +31,5 @@ Pour garantir la traçabilité des choix tout au long du projet, les documents u
 - [TESTING_STRATEGY.md](./TESTING_STRATEGY.md) — Stratégie de tests (unitaires, intégration, robustesse, CI).
 - [DEPLOYMENT.md](./DEPLOYMENT.md) — Guide de déploiement sur plateformes gratuites sans carte bancaire.
 - [PROJECT_MANAGEMENT.md](./PROJECT_MANAGEMENT.md) — Organisation Agile (2 sprints de 2 semaines), workflow GitHub et jalons.
-- [SPRINT_1.md](./SPRINT_1.md) — Modèle de rapport du Sprint 1 (Semaines 1–2).
-- [SPRINT_2.md](./SPRINT_2.md) — Modèle de rapport du Sprint 2 (Semaines 3–4).
+- [SPRINT_1.md](./SPRINT_1.md) — Rapport du Sprint 1.
+- [SPRINT_2.md](./SPRINT_2.md) — Rapport du Sprint 2.

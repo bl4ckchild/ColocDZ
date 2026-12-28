@@ -79,7 +79,7 @@ Issues de la Section 2 du cahier des charges *PROJETS GL 2025/2026*.
 - **ENF-14** : **Prévention des requêtes « N+1 »** (`[FAIT CONNU]`) : chargement efficace des objets liés (le cahier des charges cite `joinedload`/`selectinload` sous SQLAlchemy ou `select_related`/`prefetch_related` sous Django ORM ; `joinedload`/`selectinload` s'applique avec SQLAlchemy `[HYPOTHÈSE]`).
 - **ENF-15** : **Retours visuels frontend** (`[FAIT CONNU]`) : affichage systématique d'indicateurs de chargement (*spinners*, *skeletons*) lors des appels API.
 - **ENF-16** : **Contraintes du plan gratuit Render (Cold Start et stockage éphémère)** (`[FAIT CONNU]`) :
-  - **Cold Start** : le backend gratuit s'endormant après 15 minutes d'inactivité (~30 s au réveil), le backend doit exposer une route légère `GET /health` et le frontend doit afficher un message d'attente clair si la première requête met plusieurs secondes.
+  - **Cold Start** : le backend gratuit s'endormant après 15 minutes d'inactivité (~30 s annoncées par le cahier, environ 1 minute mesurées en production), le backend doit exposer une route légère `GET /health` et le frontend doit afficher un message d'attente clair si la première requête met plusieurs secondes.
   - **Stockage éphémère des fichiers uploadés** : le système de fichiers du plan gratuit de Render étant éphémère, il est **interdit d'y sauvegarder d'éventuels fichiers uploadés** ; toute gestion d'images ou de médias (le cas échéant) doit passer par des URL externes ou un service gratuit dédié (ex. Cloudinary).
 
 ### 2.5 DevOps & Déploiement

@@ -169,6 +169,7 @@ export default function GroupDetailPage({ groupId }) {
       <ExpensesSection
         groupId={group.id}
         members={group.members}
+        isAdmin={group.is_admin}
         onChanged={refreshBalances}
       />
       {group.is_admin && <AddMemberForm groupId={group.id} onAdded={handleAdded} />}

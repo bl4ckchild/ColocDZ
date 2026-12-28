@@ -6,7 +6,8 @@ import { useEffect, useState } from 'react'
 export function parseRoute(hash) {
   const match = /^#\/groups\/(\d+)\/?$/.exec(hash)
   if (match) return { name: 'group', groupId: Number(match[1]) }
-  return { name: 'groups' }
+  if (hash === '' || hash === '#' || hash === '#/') return { name: 'groups' }
+  return { name: 'notfound' }
 }
 
 export function navigate(path) {
